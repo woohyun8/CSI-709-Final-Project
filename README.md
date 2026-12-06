@@ -101,8 +101,8 @@ Open `notebooks/02_full_pipeline.ipynb` with the **csi709** kernel. Two settings
 
 | Setting | Meaning |
 |---|---|
-| `SMOKE = True` | Quick check on a small random subsample (600 NYGC cells per donor, 6,000 TS cells, 6,000 OneK1K cells) and 2 splits per training size. Writes to `results_smoke/`. Takes a few minutes. |
-| `SMOKE = False` | Full run on all cells and all 119 splits. Writes to `results/`. Takes about 1 hour. |
+| `SMOKE = True` | Quick check on a small random subsample (600 NYGC cells per donor, 6,000 TS cells, 6,000 OneK1K cells) and 2 splits per training size. Writes to `results_smoke/` and are not meaningful, since the subsample is too small. They used only to confirm the code runs. Takes about 4 minutes (3.6 min). |
+| `SMOKE = False` | Full run on all cells and all 119 splits. Writes to `results/`. Takes about 30 minutes (28.3 min on an Apple Silicon Mac). |
 | `RERUN = False` | Load the saved CSVs for the two long experiments (Sections 6-7) instead of rerunning them; everything else is recomputed. |
 
 **Smoke test** (checks that the whole workflow runs):
