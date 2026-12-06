@@ -1,0 +1,13 @@
+# Download-only environment for notebooks/00_download_third_dataset.ipynb (OneK1K from CELLxGENE Census).
+# Kept separate so the census package does not change package versions in the analysis environment.
+# Create:   conda env create -f environment-census.yml
+# Activate: conda activate census
+name: census
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  - pip:
+      - cellxgene-census==1.18.0
+      - ipykernel

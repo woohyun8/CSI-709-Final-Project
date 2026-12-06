@@ -1,0 +1,18 @@
+# Analysis environment (all notebooks except 00_download_third_dataset.ipynb)
+# Create:   conda env create -f environment.yml
+# Activate: conda activate csi709
+name: csi709
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  - pip:
+      - scanpy==1.11.5
+      - anndata==0.12.19
+      - numpy==2.4.6
+      - pandas==2.3.3
+      - scipy==1.17.1
+      - scikit-learn==1.9.1
+      - matplotlib==3.11.2
+      - ipykernel
