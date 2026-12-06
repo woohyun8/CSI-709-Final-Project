@@ -109,6 +109,7 @@ Open `notebooks/02_full_pipeline.ipynb` with the **csi709** kernel. Two settings
 
 1. Set `SMOKE = True` and `RERUN = True`.
 2. Run All. Every cell should finish without errors, including the checks and the leakage test in Section 3.
+   The total run time is printed at the end and saved to `results_smoke/run_info.txt`.
 
 **Full workflow** (reproduces the reported results):
 
@@ -131,6 +132,7 @@ Figures for the paper: `python scripts/make_figures.py` (run from the project ro
 | 7 | Experiment 2: LR vs random forest vs MLP on the same 119 splits | Model comparison |
 | 8 | Worked examples: one cell through every step | |
 | 9 | Final summary table | |
+| 10 | Total run time, settings and package versions (saved to `run_info.txt`) | |
 
 **Verification checks (Section 3):** label counts match the audit (147,578 NYGC and 33,195 TS cells), every donor is in exactly one split,
 genes are chosen from training donors only, probabilities are valid, and the risk-coverage curve ends at the no-abstention error rate.
@@ -151,6 +153,7 @@ The rule uses marker genes only, not model predictions, and is applied the same 
 | `train_size_nygc.png`, `train_size_all_sets.png` | Experiment 1 figures |
 | `model_comparison.csv`, `model_comparison_summary.csv`, `model_comparison.png` | Experiment 2 |
 | `final_summary_k5.csv` | Summary for 5 training donors |
+| `run_info.txt` | Run mode, total run time, Python and package versions |
 
 ## 6. References
 

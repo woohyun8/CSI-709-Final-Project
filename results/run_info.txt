@@ -1,0 +1,5 @@
+mode: FULL RUN   RERUN: True
+finished: 2026-12-06 16:30:41
+total run time: 28.3 min (1700 sec)
+python 3.11.17 on macOS-26.7.3-arm64-arm-64bit
+packages: scanpy 1.11.5, anndata 0.12.19, numpy 2.4.6, pandas 2.3.3, scipy 1.17.1, sklearn 1.9.1, matplotlib 3.11.2
