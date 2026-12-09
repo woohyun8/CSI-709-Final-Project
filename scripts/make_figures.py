@@ -18,11 +18,11 @@ fig, ax = plt.subplots(figsize=(14, 3.6))
 ax.set_xlim(0, 14); ax.set_ylim(0, 3.6); ax.axis("off")
 steps = [
     ("Raw counts", "one cell x\n20,253 shared genes"),
-    ("Normalize", "counts per 10k,\nlog1p"),
-    ("Select + scale", "2,000 HVGs from\ntraining donors"),
-    ("Classifier", "logistic regression\n-> 4 class scores"),
-    ("Calibrate", "temperature scaling\nT fit on donor P1"),
-    ("Abstain?", "accept if max prob\nis above threshold\n(set on P1, 0.05%)"),
+    ("Normalize", "scale each cell to\nthe same total,\nthen log"),
+    ("Select + scale", "2,000 most variable\ngenes, chosen on\ntraining donors"),
+    ("Classifier", "logistic regression\n(or random forest,\nor MLP)\n-> 4 class scores"),
+    ("Calibrate", "adjust confidence\nwith one number T,\nset on donor P1"),
+    ("Abstain?", "label if confidence\nis above threshold\n(set on P1, 0.05%)"),
 ]
 fit_on = ["", "per cell", "training donors", "training donors", "calibration donor", "calibration donor"]
 w, h, gap, x0, y0 = 2.0, 1.6, 0.3, 0.25, 1.2
@@ -38,9 +38,8 @@ for i, (name, desc) in enumerate(steps):
         ax.add_patch(FancyArrowPatch((x + w + 0.03, y0 + h / 2), (x + w + gap - 0.03, y0 + h / 2),
                                      arrowstyle="-|>", mutation_scale=14, color="#8c8c8c", lw=1.4))
 xe = x0 + 5 * (w + gap) + w
-ax.text(x0, 3.35, "Pipeline: everything is fit on NYGC only, then applied unchanged to Tabula Sapiens and OneK1K",
+ax.text(x0, 3.35, "The model is trained on NYGC only, then tested on Tabula Sapiens and OneK1K without retraining",
         fontsize=13.5, weight="bold", color=INK, va="center")
-ax.text(xe - w / 2, 0.45, "yes -> cell type label\nno  -> \"not sure\" (abstain)", ha="center", va="center", fontsize=10, color=INK)
 ax.text(x0, 0.45, "Nothing is refit on external data; only the per-cell normalization is applied.",
         fontsize=10, color=INK2, va="center")
 fig.savefig("figures/fig_pipeline.png", dpi=220, bbox_inches="tight", facecolor="white")
@@ -104,3 +103,146 @@ fig.text(0.06, 0.005, "Marker genes: blue = T cell (CD3D, CD3E), orange = NK/cyt
 fig.savefig("figures/fig_worked_examples.png", dpi=200, bbox_inches="tight", facecolor="white")
 fig.savefig("figures/fig_worked_examples.pdf", bbox_inches="tight", facecolor="white")
 print("done")
+
+# ---------------------------------------------------------------- figure 3: worked examples, simple version for slides
+rows = [
+    dict(name="Cell 1", src="NYGC test donor", label="T cell", t=7, nk=0, pred="T cell", conf=0.999,
+         decision="Labeled T cell", note="Correct", col=BLUE),
+    dict(name="Cell 2", src="NYGC test donor", label="NK cell", t=0, nk=4, pred="T cell", conf=0.534,
+         decision="Not sure (abstain)", note="Would have been wrong: it is NK", col=GREY),
+    dict(name="Cell 3", src="Tabula Sapiens", label="T cell", t=0, nk=8, pred="NK cell", conf=1.000,
+         decision="Labeled NK cell", note="Scored wrong, but its genes say NK", col=ORANGE),
+]
+fig, ax = plt.subplots(figsize=(14, 5.6))
+ax.set_xlim(0, 14); ax.set_ylim(0, 5.6); ax.axis("off")
+heads = [(0.2, "Cell"), (3.0, "Marker genes (RNA count)"), (7.2, "Model's confidence"), (11.0, "Decision")]
+for x, t in heads:
+    ax.text(x, 5.25, t, fontsize=12.5, weight="bold", color=INK, va="center")
+ax.plot([0.2, 13.8], [4.95, 4.95], color=GRID, lw=1.2)
+gx, gw, gmax = 4.9, 1.8, 10     # gene bars
+cx, cw = 7.2, 3.2               # confidence bar
+for i, r in enumerate(rows):
+    y = 4.1 - i * 1.45
+    ax.text(0.2, y + 0.2, r["name"], fontsize=13, weight="bold", color=INK, va="center")
+    ax.text(0.2, y - 0.15, r["src"], fontsize=10.5, color=INK2, va="center")
+    ax.text(0.2, y - 0.45, f"dataset label: {r['label']}", fontsize=10.5, color=INK2, va="center")
+    for j, (gname, v, c) in enumerate([("T-cell genes (CD3D, CD3E)", r["t"], BLUE), ("NK-only gene (KLRF1)", r["nk"], ORANGE)]):
+        yy = y + 0.18 - j * 0.42
+        ax.text(gx - 0.1, yy, gname, fontsize=10, color=INK2, ha="right", va="center")
+        ax.add_patch(plt.Rectangle((gx, yy - 0.13), gw, 0.26, fc="#f2f2f2", ec="none"))
+        if v: ax.add_patch(plt.Rectangle((gx, yy - 0.13), gw * v / gmax, 0.26, fc=c, ec="none"))
+        ax.text(gx + gw * max(v, 0) / gmax + 0.08, yy, str(v), fontsize=10.5, color=INK, va="center")
+    ax.add_patch(plt.Rectangle((cx, y - 0.2), cw, 0.4, fc="#f2f2f2", ec="none"))
+    ax.add_patch(plt.Rectangle((cx, y - 0.2), cw * r["conf"], 0.4, fc=r["col"], ec="none"))
+    ax.plot([cx + cw * THR] * 2, [y - 0.32, y + 0.32], color=INK, ls="--", lw=1.2)
+    ax.text(cx, y + 0.42, f"{r['pred']}  {r['conf']:.3f}", fontsize=11, color=INK, va="center")
+    if i == 0:
+        ax.text(cx + cw * THR, y - 0.48, f"threshold {THR:.3f}", fontsize=9, color=INK, ha="center", va="center")
+    ax.text(11.0, y + 0.15, r["decision"], fontsize=12.5, weight="bold", color=INK, va="center")
+    ax.text(11.0, y - 0.22, r["note"], fontsize=10.5, color=INK2, va="center")
+    if i < 2:
+        ax.plot([0.2, 13.8], [y - 0.75, y - 0.75], color=GRID, lw=0.8)
+fig.savefig("figures/fig_worked_examples_simple.png", dpi=220, bbox_inches="tight", facecolor="white")
+fig.savefig("figures/fig_worked_examples_simple.pdf", bbox_inches="tight", facecolor="white")
+plt.close(fig)
+
+# ---------------------------------------------------------------- figure 4: one cell, five stages (instructor feedback)
+# Cell 2 (NYGC test donor, labeled NK). Model-input values: normalize_total(1e4) + log1p of the raw counts below.
+import math
+genes4 = ["CD3D", "NKG7", "GNLY", "KLRF1"]
+raw4 = [0, 33, 27, 4]
+tot4 = 3599
+norm4 = [math.log1p(c / tot4 * 1e4) for c in raw4]
+cls4 = ["T cell", "NK cell", "Monocyte", "B cell"]
+pred4 = [0.5601, 0.4394, 0.0004, 0.0]
+cal4 = [0.5340, 0.4592, 0.0063, 0.0004]
+fig = plt.figure(figsize=(17, 5.2))
+gs = fig.add_gridspec(1, 5, wspace=0.55, left=0.02, right=0.98, top=0.78, bottom=0.12)
+titles4 = ["1  Raw gene expression", "2  Model input", "3  Prediction", "4  Calibrated probability", "5  Abstention decision"]
+subs4 = ["RNA counts in one cell", "rescale to 10,000, then log", "logistic regression", f"divide scores by T = {T:.2f}", f"threshold {THR:.3f}"]
+axs = [fig.add_subplot(gs[0, k]) for k in range(5)]
+for k, a in enumerate(axs):
+    a.set_title(f"{titles4[k]}\n", loc="left", fontsize=13, weight="bold", color=INK)
+    a.text(0, 1.04, subs4[k], transform=a.transAxes, fontsize=10.5, color=INK2)
+# 1 raw
+a = axs[0]; a.axis("off")
+for i, (g, c) in enumerate(zip(genes4, raw4)):
+    a.text(0.02, 0.82 - i * 0.15, g, fontsize=12, color=BLUE if g == "CD3D" else ORANGE, weight="bold", transform=a.transAxes)
+    a.text(0.75, 0.82 - i * 0.15, f"{c}", fontsize=12, color=INK, ha="right", transform=a.transAxes)
+a.text(0.02, 0.12, f"…{tot4:,} counts across\n1,519 genes (20,253 measured)", fontsize=10, color=INK2, transform=a.transAxes)
+# 2 model input
+a = axs[1]; a.axis("off")
+for i, (g, v) in enumerate(zip(genes4, norm4)):
+    a.text(0.02, 0.82 - i * 0.15, g, fontsize=12, color=BLUE if g == "CD3D" else ORANGE, weight="bold", transform=a.transAxes)
+    a.text(0.75, 0.82 - i * 0.15, f"{v:.2f}", fontsize=12, color=INK, ha="right", transform=a.transAxes)
+a.text(0.02, 0.12, "then keep the 2,000 most\nvariable genes and standardize\n-> 2,000 numbers go in", fontsize=10, color=INK2, transform=a.transAxes)
+# 3, 4 probabilities
+for a, vals in [(axs[2], pred4), (axs[3], cal4)]:
+    a.barh(cls4[::-1], vals[::-1], color=[GREY] * 4, height=0.55)
+    for i, v in enumerate(vals[::-1]):
+        a.text(v + 0.03, i, f"{v:.3f}", va="center", fontsize=11, color=INK)
+    a.set_xlim(0, 1.25); a.set_xticks([0, 0.5, 1.0])
+    a.spines[["top", "right"]].set_visible(False); a.tick_params(labelsize=11)
+axs[3].axvline(THR, color=INK, ls="--", lw=1.2)
+# 5 decision
+a = axs[4]; a.axis("off")
+a.text(0.02, 0.84, "top answer: T cell", fontsize=12, color=INK, transform=a.transAxes)
+a.text(0.02, 0.70, f"{cal4[0]:.3f} < {THR:.3f}", fontsize=12, color=INK, transform=a.transAxes)
+a.text(0.02, 0.48, "Not sure (abstain)", fontsize=15, weight="bold", color=INK, transform=a.transAxes)
+a.text(0.02, 0.22, "dataset label: NK cell\n-> abstaining avoided\n    a wrong answer", fontsize=11, color=INK2, transform=a.transAxes)
+for k in range(4):   # arrows between panels
+    x = (axs[k].get_position().x1 + axs[k + 1].get_position().x0) / 2
+    fig.text(x, 0.45, "→", fontsize=26, color="#8c8c8c", ha="center", va="center")
+fig.savefig("figures/fig_one_cell_five_stages.png", dpi=220, bbox_inches="tight", facecolor="white")
+fig.savefig("figures/fig_one_cell_five_stages.pdf", bbox_inches="tight", facecolor="white")
+plt.close(fig)
+
+# ---------------------------------------------------------------- figure 5: same cell, three models (appendix)
+# Cell 2 (NYGC test donor, dataset label NK). Numbers from the notebook cell after Section 8
+# (results/worked_examples_three_models.csv); RF/MLP refit on the baseline split for this example.
+mods5 = [
+    dict(m="Logistic regression", how="weighted sum of genes -> scores", T=1.608, thr=0.9708,
+         top="T cell", before=0.5601, after=0.5340, dec="Not sure (abstain)", note="avoided a wrong answer"),
+    dict(m="Random forest", how="200 trees vote -> vote share", T=0.247, thr=0.8988,
+         top="NK cell", before=0.9429, after=1.0000, dec="Labeled NK cell", note="correct"),
+    dict(m="MLP (small neural net)", how="one hidden layer, 128 units", T=1.916, thr=0.9790,
+         top="NK cell", before=0.9868, after=0.8730, dec="Not sure (abstain)", note="was right, but held back"),
+]
+fig, ax = plt.subplots(figsize=(16, 6.2))
+ax.set_xlim(0, 16); ax.set_ylim(0, 6.2); ax.axis("off")
+ax.add_patch(plt.Rectangle((0.15, 0.55), 4.0, 5.2, fc="#f6f6f6", ec="none"))
+ax.text(0.35, 5.4, "Steps 1-2 (all models)", fontsize=12.5, weight="bold", color=INK)
+ax.text(2.35, 4.85, "1  Raw", fontsize=10.5, weight="bold", color=INK, ha="right")
+ax.text(3.95, 4.85, "2  Input", fontsize=10.5, weight="bold", color=INK, ha="right")
+for i, (g, c, n) in enumerate([("CD3D", 0, 0.00), ("NKG7", 33, 4.53), ("GNLY", 27, 4.33), ("KLRF1", 4, 2.49)]):
+    yy = 4.4 - i * 0.4
+    ax.text(0.45, yy, g, fontsize=11, color=BLUE if g == "CD3D" else ORANGE, weight="bold")
+    ax.text(2.35, yy, f"{c}", fontsize=11, color=INK, ha="right")
+    ax.text(3.95, yy, f"{n:.2f}", fontsize=11, color=INK, ha="right")
+ax.text(0.35, 2.55, "Input = rescale each cell to\n10,000, log, keep 2,000\nmost variable genes,\nstandardize", fontsize=10, color=INK2, va="top")
+ax.text(0.35, 0.95, "dataset label: NK cell", fontsize=11, color=INK, weight="bold")
+heads5 = [(4.8, "Model"), (7.7, "3  Prediction"), (10.5, "4  Calibrated"), (13.5, "5  Decision")]
+for x, t in heads5:
+    ax.text(x, 5.4, t, fontsize=12, weight="bold", color=INK)
+ax.plot([4.8, 15.9], [5.1, 5.1], color=GRID, lw=1.2)
+bw = 2.3
+for i, r in enumerate(mods5):
+    y = 4.3 - i * 1.5
+    ax.text(4.8, y + 0.15, r["m"], fontsize=12, weight="bold", color=INK, va="center")
+    ax.text(4.8, y - 0.25, r["how"], fontsize=9.5, color=INK2, va="center")
+    col = ORANGE if r["top"] == "NK cell" else BLUE
+    for x0, v, lab in [(7.7, r["before"], f"{r['top']}  {r['before']:.3f}"), (10.5, r["after"], f"{r['top']}  {r['after']:.3f}   (T = {r['T']:.2f})")]:
+        ax.add_patch(plt.Rectangle((x0, y - 0.17), bw, 0.34, fc="#efefef", ec="none"))
+        ax.add_patch(plt.Rectangle((x0, y - 0.17), bw * v, 0.34, fc=col, ec="none"))
+        ax.text(x0, y + 0.38, lab, fontsize=10.5, color=INK, va="center")
+    ax.plot([10.5 + bw * r["thr"]] * 2, [y - 0.3, y + 0.25], color=INK, ls="--", lw=1.2)
+    ax.text(10.5 + bw * r["thr"], y - 0.45, f"threshold {r['thr']:.3f}", fontsize=8.5, color=INK, ha="center", va="center")
+    ax.text(13.5, y + 0.12, r["dec"], fontsize=12, weight="bold", color=INK, va="center")
+    ax.text(13.5, y - 0.25, r["note"], fontsize=10, color=INK2, va="center")
+    if i < 2:
+        ax.plot([4.8, 15.9], [y - 0.72, y - 0.72], color=GRID, lw=0.8)
+ax.text(4.8, 0.35, "Blue = T cell, orange = NK cell. T and the threshold are set on held-out donor P1, separately for each model.\n"
+        "T > 1 lowers confidence; T < 1 raises it.", fontsize=9.5, color=INK2, va="center")
+fig.savefig("figures/fig_one_cell_three_models.png", dpi=220, bbox_inches="tight", facecolor="white")
+fig.savefig("figures/fig_one_cell_three_models.pdf", bbox_inches="tight", facecolor="white")
+plt.close(fig)
