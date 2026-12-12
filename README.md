@@ -28,11 +28,9 @@ notebooks/
   00_download_data.ipynb     downloads the three datasets (census kernel)
   01_model.ipynb             the model on the baseline donor split, and a worked example
   02_vv.ipynb                all verification and validation analyses
-  archive/                   earlier notebooks (data audit, first combined pipeline); not needed to reproduce results
 scripts/make_figures.py      pipeline and worked-example figures used in the slides and paper
 results/                     tables (CSV) and figures (PNG) written by the notebooks
 figures/                     figures written by scripts/make_figures.py
-docs/                        proposal and intermediate report
 data/                        not in the repository (see "Data")
 ```
 
