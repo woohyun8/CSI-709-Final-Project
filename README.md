@@ -62,9 +62,7 @@ All three datasets come from CZ CELLxGENE. Open `notebooks/00_download_data.ipyn
 | Tabula Sapiens, Blood (TS Consortium 2022) | external test | [collection](https://cellxgene.cziscience.com/collections/e5f58829-1a66-40b5-a624-9046778e74f5) | `data/raw/tabula_sapiens_blood.h5ad` |
 | OneK1K (Yazar et al. 2022) | external test | CELLxGENE Census `2025-11-08`, dataset `3faad104-2ab8-4434-816d-474d8d2641db` | `data/onek1k_50donors.h5ad` |
 
-For OneK1K, 50 of its donors are picked at random (seed 709; 61,434 cells) to keep the download and memory manageable.
-The download runs in chunks of 5 donors and can be resumed if the connection drops.
-OneK1K labels in CELLxGENE were assigned by Azimuth, whose PBMC reference is the NYGC dataset, so OneK1K uses NYGC's labeling rules.
+OneK1K is too large to download in full (about 980 donors), so 50 donors are picked at random and pulled with the CELLxGENE Census API (Census release 2025-11-08, seed 709), giving 61,434 cells. The download runs in chunks of 5 donors and picks up where it stopped if the connection drops. OneK1K labels in CELLxGENE were assigned by Azimuth, whose PBMC reference is the NYGC dataset, so OneK1K follows the same labeling rules as NYGC.
 
 ## 3. Run
 
@@ -72,15 +70,14 @@ Open the notebooks with the **csi709** kernel. The run mode is set at the top of
 
 | Setting | Meaning |
 |---|---|
-| `SMOKE = True` | Smoke test: a small random subsample (600 NYGC cells per donor, 6,000 TS cells, 6,000 OneK1K cells) and 2 donor splits per training size. Writes to `results_smoke/`. Checks that the workflow runs; the numbers are not meaningful. |
+| `SMOKE = True` | Smoke test: a small random subsample (600 NYGC cells per donor, 6,000 TS cells, 6,000 OneK1K cells) and 2 donor splits per training size. Writes to `results_smoke/`. It only checks that the code runs from start to finish, so the numbers should not be read as results.
 | `SMOKE = False` | Full run on all cells and all 119 donor splits. Writes to `results/`. |
 | `RERUN = False` | Load the saved CSVs of the two long experiments (`02_vv.ipynb` Sections 5 and 6) instead of rerunning them. |
 
 **Smoke test** (about 4 minutes)
 
 1. In `config.py`, set `SMOKE = True` and `RERUN = True`.
-2. Run All in `01_model.ipynb`, then Run All in `02_vv.ipynb`. Every cell should finish without errors;
-   Section 1 of `02_vv.ipynb` prints `all checks passed` and Section 2 prints `leakage test passed`.
+2. Run All in `01_model.ipynb`, then Run All in `02_vv.ipynb`. Every cell should finish without errors. Section 1 of `02_vv.ipynb` prints `all checks passed` and Section 2 prints `leakage test passed`.
 
 **Full workflow** (reproduces the reported results)
 
@@ -95,7 +92,7 @@ Total run time, settings and package versions are saved to `results/run_info.txt
 | Step | What it does | Fit on |
 |---|---|---|
 | Labels | Cell Ontology IDs mapped to 4 classes, same map for all datasets | |
-| Normalize | each cell scaled to 10,000 counts, then log(1 + x) | each cell alone |
+| Normalize | each cell scaled to 10,000 counts, then log(1 + x) | nothing (applied to each cell separately) |
 | Select + scale | 20,253 genes shared by all three datasets; 2,000 most variable genes; each gene divided by its SD | training donors |
 | Classifier | logistic regression (random forest and MLP in the model swap) | training donors |
 | Calibrate | scores divided by one temperature T, chosen to minimize the negative log-likelihood | calibration donor P1 |
@@ -108,10 +105,10 @@ Baseline donor split: train P3-P7, calibration P1, test P2 and P8.
 
 | Section | Technique | Type | Why |
 |---|---|---|---|
-| 1 | Assertions: cell and gene counts, the four labels, probabilities add up to 1, the threshold meets 0.05% on P1 | Verification | stops the run when a number is wrong, even if there is no error message |
-| 2 | Leakage test: remove the test donors, or shuffle their labels, then refit | Verification | if test data were used, the genes, T and threshold would change |
+| 1 | Assertions: cell and gene counts, the four labels, probabilities add up to 1, the threshold meets 0.05% on P1 | Verification | stops the run if a count or value is off, even when the code runs without errors |
+| 2 | Leakage test: remove the test donors, or shuffle their labels, then refit | Verification | if the fit had used the test donors, removing or shuffling them would change the genes, T or threshold |
 | 3 | Label check with marker genes (no model input) | Validation | tests whether the dataset labels are accurate |
-| 4 | Two external studies, no refitting | Validation | OneK1K uses NYGC's label rules, TS uses its own |
+| 4 | Two external studies, no refitting | Validation | tests whether T and the threshold still work on new studies. OneK1K shares NYGC's labeling rules and TS does not |
 | 5 | All 119 ways to pick 5 to 1 training donors from P2-P8 (P1 fixed for calibration) | Validation | tests whether results depend on which donors were chosen for training |
 | 6 | Model swap: logistic regression, random forest, MLP (no tuning) | Validation | checks whether errors come from the model or from the data |
 
@@ -128,7 +125,7 @@ Donor-level splits (never cell-level) are used throughout, because cells from th
 | `worked_examples_three_models.csv` | 01 | three example cells through LR, RF and MLP |
 | `ts_label_check.png` | 02, Section 3 | marker genes in passed, flagged and NK cells (Tabula Sapiens) |
 | `baseline_metrics_all_sets.csv`, `baseline_abstention_all_sets.csv` | 02, Section 4 | accuracy, calibration and abstention on all evaluation sets |
-| `reliability_all_sets.png`, `risk_coverage_all_sets.png` | 02, Section 4 | the same as figures, all five evaluation sets |
+| `reliability_all_sets.png`, `risk_coverage_all_sets.png` | 02, Section 4 | the same results as figures, for all five evaluation sets |
 | `reliability_simple.png`, `risk_coverage_simple.png` | 02, Section 4 | simplified figures used in the slides and paper |
 | `train_size_experiment.csv`, `train_size_summary.csv`, `train_size_target_met.csv`, `train_size_nygc.png` | 02, Section 5 | 119 donor splits: one row per split, summaries, share of splits meeting the target |
 | `model_comparison.csv`, `model_comparison_summary.csv`, `model_comparison_k5.csv`, `model_comparison.png` | 02, Section 6 | model swap on the same splits; table for 5 training donors |
