@@ -52,7 +52,7 @@ The download uses its own environment so that `cellxgene-census` does not change
 
 ## 2. Data
 
-All three datasets come from CZ CELLxGENE. Open `notebooks/00_download_data.ipynb` with the **census** kernel and run all cells. It saves:
+All three datasets come from CZ CELLxGENE. They are public, and no account or login is needed. Open `notebooks/00_download_data.ipynb` with the **census** kernel and run all cells. It saves:
 
 | Dataset | Role | Source | File |
 |---|---|---|---|
