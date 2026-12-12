@@ -7,7 +7,7 @@ from pathlib import Path
 
 ### run mode ---------------------------------------------------------------- 
 
-SMOKE = True   # True: quick check on a small random subsample (about 4 min), writes to results_smoke/
+SMOKE = False   # True: quick check on a small random subsample (about 4 min), writes to results_smoke/
 RERUN = True    # False: load the saved CSVs of the two long experiments instead of rerunning them
 
 ### paths (relative to this file) ---------------------------------------------------------------- 

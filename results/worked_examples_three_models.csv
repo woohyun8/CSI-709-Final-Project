@@ -1,10 +1,10 @@
-model,cell,dataset_label,T,threshold,top,prob_before,prob_after,decision,before_B cell,before_Monocyte,before_NK cell,before_T cell,after_B cell,after_Monocyte,after_NK cell,after_T cell
-LR,Cell 1 (NYGC),T cell,1.608,0.9708,T cell,1.0,0.9994,T cell,0.0,0.0,0.0,1.0,0.0001,0.0001,0.0004,0.9994
-LR,Cell 2 (NYGC),NK cell,1.608,0.9708,T cell,0.5601000189781189,0.534,ABSTAIN,0.0,0.00039999998989515007,0.43939998745918274,0.5601000189781189,0.0004,0.0063,0.4592,0.534
-LR,Cell 3 (TS),T cell,1.608,0.9708,NK cell,1.0,1.0,NK cell,0.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0
-RF,Cell 1 (NYGC),T cell,0.247,0.8988,T cell,0.905,0.9999,T cell,0.0092,0.0,0.0858,0.905,0.0,0.0,0.0001,0.9999
-RF,Cell 2 (NYGC),NK cell,0.247,0.8988,NK cell,0.9429,1.0,NK cell,0.0,0.0075,0.9429,0.0496,0.0,0.0,1.0,0.0
-RF,Cell 3 (TS),T cell,0.247,0.8988,NK cell,0.9797,1.0,NK cell,0.0,0.0075,0.9797,0.0128,0.0,0.0,1.0,0.0
-MLP,Cell 1 (NYGC),T cell,1.916,0.979,T cell,1.0,0.9993,T cell,0.0,0.0,0.0,1.0,0.0001,0.0001,0.0004,0.9993
-MLP,Cell 2 (NYGC),NK cell,1.916,0.979,NK cell,0.9868000149726868,0.873,ABSTAIN,0.0,0.004999999888241291,0.9868000149726868,0.008200000040233135,0.0002,0.0553,0.873,0.0714
-MLP,Cell 3 (TS),T cell,1.916,0.979,NK cell,1.0,1.0,NK cell,0.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0
+model,cell,dataset_label,T,threshold,top,prob_before,prob_after,decision,after_B cell,after_Monocyte,after_NK cell,after_T cell
+LR,Cell 1 (NYGC),T cell,1.608,0.9708,T cell,1.0,0.9994,T cell,0.0001,0.0001,0.0004,0.9994
+LR,Cell 2 (NYGC),NK cell,1.608,0.9708,T cell,0.5601000189781189,0.534,ABSTAIN,0.0004,0.0063,0.4592,0.534
+LR,Cell 3 (TS),T cell,1.608,0.9708,NK cell,1.0,1.0,NK cell,0.0,0.0,1.0,0.0
+RF,Cell 1 (NYGC),T cell,0.247,0.8988,T cell,0.905,0.9999,T cell,0.0,0.0,0.0001,0.9999
+RF,Cell 2 (NYGC),NK cell,0.247,0.8988,NK cell,0.9429,1.0,NK cell,0.0,0.0,1.0,0.0
+RF,Cell 3 (TS),T cell,0.247,0.8988,NK cell,0.9797,1.0,NK cell,0.0,0.0,1.0,0.0
+MLP,Cell 1 (NYGC),T cell,1.917,0.9789,T cell,1.0,0.9993,T cell,0.0001,0.0001,0.0004,0.9993
+MLP,Cell 2 (NYGC),NK cell,1.917,0.9789,NK cell,0.9868000149726868,0.8729,ABSTAIN,0.0002,0.0554,0.8729,0.0715
+MLP,Cell 3 (TS),T cell,1.917,0.9789,NK cell,1.0,1.0,NK cell,0.0,0.0,1.0,0.0
