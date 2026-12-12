@@ -149,33 +149,53 @@ plt.close(fig)
 # ---------------------------------------------------------------- figure 4: one cell, five stages (instructor feedback)
 # Cell 2 (NYGC test donor, labeled NK). Model-input values: normalize_total(1e4) + log1p of the raw counts below.
 import math
-genes4 = ["CD3D", "NKG7", "GNLY", "KLRF1"]
-raw4 = [0, 33, 27, 4]
+genes4 = ["CD3D", "SLIT3", "NKG7", "KLRF1"]
+raw4 = [0, 1, 33, 4]
 tot4 = 3599
-norm4 = [math.log1p(c / tot4 * 1e4) for c in raw4]
+resc4 = [c / tot4 * 1e4 for c in raw4]
+norm4 = [math.log1p(v) for v in resc4]
 cls4 = ["T cell", "NK cell", "Monocyte", "B cell"]
 pred4 = [0.5601, 0.4394, 0.0004, 0.0]
 cal4 = [0.5340, 0.4592, 0.0063, 0.0004]
-fig = plt.figure(figsize=(17, 5.2))
-gs = fig.add_gridspec(1, 5, wspace=0.55, left=0.02, right=0.98, top=0.78, bottom=0.12)
+fig = plt.figure(figsize=(19, 7.0))
+gs = fig.add_gridspec(1, 5, wspace=0.5, width_ratios=[1.15, 1.6, 1, 1, 0.95], left=0.02, right=0.98, top=0.80, bottom=0.34)
 titles4 = ["1  Raw gene expression", "2  Model input", "3  Prediction", "4  Calibrated probability", "5  Abstention decision"]
-subs4 = ["RNA counts in one cell", "rescale to 10,000, then log", "logistic regression", f"divide scores by T = {T:.2f}", f"threshold {THR:.3f}"]
+what4 = ["We count how many RNA molecules\nof each gene were caught in\nthis one cell.",
+         "Put every cell on the same scale (per 10,000,\nthen log), then divide each gene by how much\nit usually varies (SD).",
+         "The model gives every gene a small\nweight for each cell type and adds\nthem up. For this cell, the large\nSLIT3 value gave T the higher score,\neven though NK genes are on.",
+         f"We divide the scores by T = {T:.2f}\n(set on donor P1) so the model is not\noverconfident. The answer is still T;\nonly the confidence goes down.",
+         f"The model answers only if its top\nconfidence is at least {THR:.3f} (set on\nP1 so that only 0.05% of its answers\nare wrong). Otherwise it says\n'not sure'."]
 axs = [fig.add_subplot(gs[0, k]) for k in range(5)]
 for k, a in enumerate(axs):
-    a.set_title(f"{titles4[k]}\n", loc="left", fontsize=13, weight="bold", color=INK)
-    a.text(0, 1.04, subs4[k], transform=a.transAxes, fontsize=10.5, color=INK2)
+    a.set_title(titles4[k] + "\n", loc="left", fontsize=13, weight="bold", color=INK)
+    a.text(0, -0.24, what4[k], transform=a.transAxes, fontsize=10.5, color=INK2, va="top", linespacing=1.4)
 # 1 raw
+col4 = lambda g: BLUE if g in ("CD3D", "CD3E") else ("#8c8c8c" if g == "SLIT3" else ORANGE)
 a = axs[0]; a.axis("off")
-for i, (g, c) in enumerate(zip(genes4, raw4)):
-    a.text(0.02, 0.82 - i * 0.15, g, fontsize=12, color=BLUE if g == "CD3D" else ORANGE, weight="bold", transform=a.transAxes)
-    a.text(0.75, 0.82 - i * 0.15, f"{c}", fontsize=12, color=INK, ha="right", transform=a.transAxes)
-a.text(0.02, 0.12, f"…{tot4:,} counts across\n1,519 genes (20,253 measured)", fontsize=10, color=INK2, transform=a.transAxes)
+a.text(0.48, 0.93, "count", fontsize=10, color=INK2, ha="right", transform=a.transAxes)
+a.text(0.56, 0.93, "marks", fontsize=10, color=INK2, transform=a.transAxes)
+marks4 = ["T cell", "rare in blood", "NK cell*", "NK cell"]
+for i, (g, c, mk) in enumerate(zip(genes4, raw4, marks4)):
+    a.text(0.02, 0.78 - i * 0.16, g, fontsize=12, color=col4(g), weight="bold", transform=a.transAxes)
+    a.text(0.48, 0.78 - i * 0.16, f"{c}", fontsize=12, color=INK, ha="right", transform=a.transAxes)
+    a.text(0.56, 0.78 - i * 0.16, mk, fontsize=10.5, color=col4(g), transform=a.transAxes)
+a.text(0.02, 0.06, f"total: {tot4:,} counts", fontsize=10.5, color=INK2, transform=a.transAxes)
 # 2 model input
+sd4 = {"CD3D": 0.949, "SLIT3": 0.015, "NKG7": 1.480, "KLRF1": 0.686}      # scaler.scale_ (training donors)
+sc4 = {"CD3D": 0.00, "SLIT3": 88.66, "NKG7": 3.06, "KLRF1": 3.64}        # value fed to the model
 a = axs[1]; a.axis("off")
-for i, (g, v) in enumerate(zip(genes4, norm4)):
-    a.text(0.02, 0.82 - i * 0.15, g, fontsize=12, color=BLUE if g == "CD3D" else ORANGE, weight="bold", transform=a.transAxes)
-    a.text(0.75, 0.82 - i * 0.15, f"{v:.2f}", fontsize=12, color=INK, ha="right", transform=a.transAxes)
-a.text(0.02, 0.12, "then keep the 2,000 most\nvariable genes and standardize\n-> 2,000 numbers go in", fontsize=10, color=INK2, transform=a.transAxes)
+for xh, h in [(0.42, "rescaled"), (0.60, "log"), (0.80, "÷ SD"), (0.99, "scaled")]:
+    a.text(xh, 0.93, h, fontsize=10, color=INK2, ha="right", transform=a.transAxes)
+for i, (g, r, v) in enumerate(zip(genes4, resc4, norm4)):
+    y = 0.78 - i * 0.16
+    hot = g == "SLIT3"
+    a.text(0.02, y, g, fontsize=12, color=col4(g), weight="bold", transform=a.transAxes)
+    a.text(0.42, y, f"{r:.1f}", fontsize=12, color=INK, ha="right", transform=a.transAxes)
+    a.text(0.60, y, f"{v:.2f}", fontsize=12, color=INK, ha="right", transform=a.transAxes)
+    a.text(0.80, y, f"{sd4[g]:.3f}", fontsize=12, color="#c0392b" if hot else INK, ha="right", transform=a.transAxes)
+    a.text(0.99, y, f"{sc4[g]:.2f}", fontsize=12, color="#c0392b" if hot else INK, weight="bold" if hot else "normal", ha="right", transform=a.transAxes)
+a.text(0.02, 0.22, "Example, NKG7: 33 of 3,599 counts -> 91.7 per 10,000\n-> log 4.53 -> 4.53 / 1.48 = 3.06\n(4 of the 2,000 genes are shown)", fontsize=10, color=INK2, transform=a.transAxes, va="top")
+a.text(0.02, -0.02, "SLIT3 is almost never on in blood, so its usual\nspread is tiny (0.015). Because of this, just 1\ncount becomes 88.7, while the other genes are about 3.", fontsize=10.5, color="#c0392b", weight="bold", transform=a.transAxes, va="top")
 # 3, 4 probabilities
 for a, vals in [(axs[2], pred4), (axs[3], cal4)]:
     a.barh(cls4[::-1], vals[::-1], color=[GREY] * 4, height=0.55)
@@ -184,15 +204,19 @@ for a, vals in [(axs[2], pred4), (axs[3], cal4)]:
     a.set_xlim(0, 1.25); a.set_xticks([0, 0.5, 1.0])
     a.spines[["top", "right"]].set_visible(False); a.tick_params(labelsize=11)
 axs[3].axvline(THR, color=INK, ls="--", lw=1.2)
+axs[3].text(THR, 3.55, "threshold", fontsize=9, ha="center", color=INK)
 # 5 decision
 a = axs[4]; a.axis("off")
-a.text(0.02, 0.84, "top answer: T cell", fontsize=12, color=INK, transform=a.transAxes)
-a.text(0.02, 0.70, f"{cal4[0]:.3f} < {THR:.3f}", fontsize=12, color=INK, transform=a.transAxes)
-a.text(0.02, 0.48, "Not sure (abstain)", fontsize=15, weight="bold", color=INK, transform=a.transAxes)
-a.text(0.02, 0.22, "dataset label: NK cell\n-> abstaining avoided\n    a wrong answer", fontsize=11, color=INK2, transform=a.transAxes)
-for k in range(4):   # arrows between panels
+a.text(0.02, 0.86, f"Top answer: T cell ({cal4[0]:.3f})", fontsize=12, color=INK, transform=a.transAxes)
+a.text(0.02, 0.76, f"Threshold to answer: {THR:.3f}", fontsize=12, color=INK, transform=a.transAxes)
+a.text(0.02, 0.60, "Not sure (abstain)", fontsize=15, weight="bold", color=INK, transform=a.transAxes)
+a.text(0.02, 0.50, "The dataset says this is an NK cell,\nso answering 'T cell' would have\nbeen wrong. Abstaining avoided\nthe error.", fontsize=11, color=INK2, transform=a.transAxes, va="top", linespacing=1.35)
+for k in range(4):
     x = (axs[k].get_position().x1 + axs[k + 1].get_position().x0) / 2
-    fig.text(x, 0.45, "→", fontsize=26, color="#8c8c8c", ha="center", va="center")
+    fig.text(x, 0.55, "→", fontsize=26, color="#8c8c8c", ha="center", va="center")
+fig.text(0.02, 0.0, "Blue = T-cell marker (CD3D); orange = NK-cell markers (NKG7, KLRF1; *NKG7 is also on in some killer T cells); "
+         "grey = SLIT3, a gene rarely expressed in blood. Logistic regression (main model).",
+         fontsize=10, color=INK2)
 fig.savefig("figures/fig_one_cell_five_stages.png", dpi=220, bbox_inches="tight", facecolor="white")
 fig.savefig("figures/fig_one_cell_five_stages.pdf", bbox_inches="tight", facecolor="white")
 plt.close(fig)
