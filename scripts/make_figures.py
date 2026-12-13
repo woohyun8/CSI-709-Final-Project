@@ -43,7 +43,6 @@ ax.text(x0, 3.35, "The model is trained on NYGC only, then tested on Tabula Sapi
 ax.text(x0, 0.45, "Nothing is refit on external data; only the per-cell normalization is applied.",
         fontsize=10, color=INK2, va="center")
 fig.savefig("figures/fig_pipeline.png", dpi=220, bbox_inches="tight", facecolor="white")
-fig.savefig("figures/fig_pipeline.pdf", bbox_inches="tight", facecolor="white")
 plt.close(fig)
 
 # ---------------------------------------------------------------- figure 2: worked examples
@@ -101,7 +100,6 @@ for r, e in enumerate(ex):
 fig.text(0.06, 0.005, "Marker genes: blue = T cell (CD3D, CD3E), orange = NK/cytotoxic (NKG7, GNLY, KLRF1), grey = B cell and monocyte. "
          "Numbers from notebook Section 8 (baseline model).", fontsize=9.5, color=INK2)
 fig.savefig("figures/fig_worked_examples.png", dpi=200, bbox_inches="tight", facecolor="white")
-fig.savefig("figures/fig_worked_examples.pdf", bbox_inches="tight", facecolor="white")
 print("done")
 
 # ---------------------------------------------------------------- figure 3: worked examples, simple version for slides
@@ -143,7 +141,6 @@ for i, r in enumerate(rows):
     if i < 2:
         ax.plot([0.2, 13.8], [y - 0.75, y - 0.75], color=GRID, lw=0.8)
 fig.savefig("figures/fig_worked_examples_simple.png", dpi=220, bbox_inches="tight", facecolor="white")
-fig.savefig("figures/fig_worked_examples_simple.pdf", bbox_inches="tight", facecolor="white")
 plt.close(fig)
 
 # ---------------------------------------------------------------- figure 4: one cell, five stages (instructor feedback)
@@ -218,7 +215,6 @@ fig.text(0.02, 0.0, "Blue = T-cell marker (CD3D); orange = NK-cell markers (NKG7
          "grey = SLIT3, a gene rarely expressed in blood. Logistic regression (main model).",
          fontsize=10, color=INK2)
 fig.savefig("figures/fig_one_cell_five_stages.png", dpi=220, bbox_inches="tight", facecolor="white")
-fig.savefig("figures/fig_one_cell_five_stages.pdf", bbox_inches="tight", facecolor="white")
 plt.close(fig)
 
 # ---------------------------------------------------------------- figure 5: same cell, three models (appendix)
@@ -268,5 +264,4 @@ for i, r in enumerate(mods5):
 ax.text(4.8, 0.35, "Blue = T cell, orange = NK cell. T and the threshold are set on held-out donor P1, separately for each model.\n"
         "T > 1 lowers confidence; T < 1 raises it.", fontsize=9.5, color=INK2, va="center")
 fig.savefig("figures/fig_one_cell_three_models.png", dpi=220, bbox_inches="tight", facecolor="white")
-fig.savefig("figures/fig_one_cell_three_models.pdf", bbox_inches="tight", facecolor="white")
 plt.close(fig)
