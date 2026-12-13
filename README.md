@@ -60,6 +60,8 @@ All three datasets come from CZ CELLxGENE. They are public, and no account or lo
 | Tabula Sapiens, Blood (TS Consortium 2022) | external test | [collection](https://cellxgene.cziscience.com/collections/e5f58829-1a66-40b5-a624-9046778e74f5) | `data/raw/tabula_sapiens_blood.h5ad` |
 | OneK1K (Yazar et al. 2022) | external test | CELLxGENE Census `2025-11-08`, dataset `3faad104-2ab8-4434-816d-474d8d2641db` | `data/onek1k_50donors.h5ad` |
 
+**Copy of the data.** The three files are also on [OneDrive](https://gmuedu-my.sharepoint.com/:f:/r/personal/wsong8_gmu_edu/_layouts/15/onedrive.aspx?id=%2Fpersonal%2Fwsong8%5Fgmu%5Fedu%2FDocuments%2Fdata&share=cgrfs5kAGFIoRIIbtTEKH2mjEgUDOnbT0QD659X3%5FQymqtRIiA). Anyone with the link can download them. Download the `data` folder and put it in the project root, so that the files are at the paths in the table above. You can then skip `00_download_data.ipynb`.
+
 OneK1K is too large to download in full (about 980 donors), so 50 donors are picked at random and pulled with the CELLxGENE Census API (Census release 2025-11-08, seed 709), giving 61,434 cells. The download runs in chunks of 5 donors and picks up where it stopped if the connection drops. OneK1K labels in CELLxGENE were assigned by Azimuth, whose PBMC reference is the NYGC dataset, so OneK1K follows the same labeling rules as NYGC.
 
 ## 3. Run
